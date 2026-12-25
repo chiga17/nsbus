@@ -9,10 +9,19 @@ import urllib.request
 from config import require
 
 TIMEOUT_SECONDS = 15
+# online.nsmart.rs returns 403 for this announcement path.
+# The same request succeeds on online.gspns.rs.
+OLD_ANNOUNCEMENT_HOST = "https://online.nsmart.rs/"
+ANNOUNCEMENT_HOST = "https://online.gspns.rs/"
+
+
+def announcement_url(station_uid: int) -> str:
+    url = require("NSMART_API_URL").format(station_uid=station_uid)
+    return url.replace(OLD_ANNOUNCEMENT_HOST, ANNOUNCEMENT_HOST, 1)
 
 
 def fetch_announcement(station_uid: int) -> list:
-    url = require("NSMART_API_URL").format(station_uid=station_uid)
+    url = announcement_url(station_uid)
     header = require("NSMART_AUTH_HEADER")
     value = require("NSMART_AUTH_VALUE")
     request = urllib.request.Request(
